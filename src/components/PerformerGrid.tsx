@@ -5,11 +5,16 @@ import { normalizePerformerNameForPhoto } from '../utils/photoMapper';
 // Import all performer photos
 const performerPhotos = import.meta.glob('../assets/images/performers/*.{jpg,jpeg,png,webp}', { eager: true });
 
+// @ts-ignore - Image import handled by Vite
+import noPhotoImage from '../assets/images/performers/nophoto.png';
+
 interface PerformerGridProps {
   performers: Performer[];
 }
 
 export default function PerformerGrid({ performers }: PerformerGridProps) {
+  const performersWithoutPhotos = ['Olive Casey-Sakar'];
+
   // Create a map of normalized names to photo paths
   // Prioritize webp files over jpg/png for better performance
   const photoMap = useMemo(() => {
@@ -44,6 +49,10 @@ export default function PerformerGrid({ performers }: PerformerGridProps) {
 
   // Function to get photo path for a performer
   const getPhotoPath = (performer: Performer): string | null => {
+    if (performersWithoutPhotos.includes(performer.name)) {
+      return noPhotoImage;
+    }
+
     const normalizedName = normalizePerformerNameForPhoto(performer.name);
     return photoMap.get(normalizedName) || null;
   };
